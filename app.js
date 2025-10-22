@@ -49,13 +49,13 @@ app.use(
 );
 
 app.use(csrf("1234567ThisIsSecret9876543210PAI",
-  ["POST","DELETE","PUT","PATCH"], ["/logout",/\/product(\/.*)?/i])); 
+  ["POST","DELETE","PUT","PATCH"], ["/logout",/\/product(\/.*)?/i]));
 
 app.use((req, res, next) => {
-  res.locals.isAuthenticated = false;
+  res.locals.isAuthenticated = req.session.isAuthenticated;
   res.locals.cToken = req.csrfToken();
   res.locals.path = "/";
-  next(); 
+  next();
 });
 
 

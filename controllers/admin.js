@@ -3,6 +3,13 @@ const { validationResult } = require("express-validator");
 const fileHelper = require("../util/file");
 const Product = require("../models/product");
 
+exports.checkIsLogged = (req, res, next) => {
+  if (!req.session.isAuthenticated) {
+    return res.redirect("/login");
+  }
+  next();
+}
+
 exports.getAddProduct = (req, res, next) => {
   res.render("admin/edit-product", {
     pageTitle: "Add Product",
@@ -11,6 +18,7 @@ exports.getAddProduct = (req, res, next) => {
     hasError: false,
     errorMessage: null,
     validationErrors: [],
+    csrfToken: req.csrfToken(),
   });
 };
 
@@ -28,6 +36,7 @@ exports.postAddProduct = async (req, res, next) => {
       product: { title: title, price: price, description: description },
       errorMessage: "Attached file is not an image.",
       validationErrors: [],
+      csrfToken: req.csrfToken(),
     });
   }
   const errors = validationResult(req);
@@ -40,6 +49,7 @@ exports.postAddProduct = async (req, res, next) => {
       product: { title: title, price: price, description: description },
       errorMessage: errors.array()[0].msg,
       validationErrors: errors.array(),
+      csrfToken: req.csrfToken(),
     });
   }
   const imageUrl = image.path;
@@ -80,6 +90,7 @@ exports.getEditProduct = async (req, res, next) => {
       hasError: false,
       errorMessage: null,
       validationErrors: [],
+      csrfToken: req.csrfToken(),
     });
   }catch(err){
     const error = new Error(err);
@@ -109,6 +120,7 @@ exports.postEditProduct = async (req, res, next) => {
       },
       errorMessage: errors.array()[0].msg,
       validationErrors: errors.array(),
+      csrfToken: req.csrfToken(),
     });
   }
   try{
