@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
 const orderSchema = new Schema({
-    products: {
+    products: [{
         product: {
             type: Object,
             required: true
@@ -12,7 +12,7 @@ const orderSchema = new Schema({
             type: Number,
             required: true
         }
-    },
+    }],
     user: {
         email: {
             type: String,
