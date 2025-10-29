@@ -149,18 +149,38 @@ exports.postEditProduct = async (req, res, next) => {
 };
 
 exports.getProducts = async (req, res, next) => {
-  try{
-    const products = await Product.find({ userId: req.session.user._id });
+  const page = req.query.page || 1;
+
+  const options = {
+    page: parseInt(page),
+    limit: 3,
+    sort: { createdAt: -1 }
+  };
+
+  try {
+    const result = await Product.paginate({ userId: req.session.user._id }, options);
+
+
     res.render("admin/products", {
-      prods: products,
+      prods: result,
       pageTitle: "Admin Products",
       path: "/admin/products",
+
+      csrfToken: req.csrfToken(),
+
+
+      currentPage: result.page,
+      lastPage: result.totalPages,
+      hasNextPage: result.hasNextPage,
+      hasPreviousPage: result.hasPrevPage,
+      nextPage: result.nextPage,
+      previousPage: result.prevPage
     });
-  }catch(err){
+  } catch (err) {
     const error = new Error(err);
     error.httpStatusCode = 500;
     return next(error);
-  };
+  }
 };
 
 exports.deleteProduct = async (req, res, next) => {
@@ -174,7 +194,6 @@ exports.deleteProduct = async (req, res, next) => {
     fileHelper.deleteFile(product.imageUrl);
     const result = await Product.deleteOne({ _id: prodId, userId: userId });
     if(result.deletedCount>0){
-      // console.log(`Produkt id=${prodId} usunięty`);
       res.status(200).json({ message: "Success!" });
     }
     return result;
